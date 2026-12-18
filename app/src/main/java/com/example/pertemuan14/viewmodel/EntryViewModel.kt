@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import com.example.pertemuan14.modeldata.DetailSiswa
 import com.example.pertemuan14.modeldata.UIStateSiswa
+import com.example.pertemuan14.modeldata.toDataSiswa
 import com.example.pertemuan14.repositori.RepositorySiswa
 
 class EntryViewModel(private val repositorySiswa: RepositorySiswa) : ViewModel() {
@@ -24,5 +25,12 @@ class EntryViewModel(private val repositorySiswa: RepositorySiswa) : ViewModel()
             detailSiswa = detailSiswa,
             isEntryValid = validasiInput(detailSiswa)
         )
+    }
+
+    /* Fungsi untuk menyimpan data yang di-entry */
+    suspend fun addSiswa() {
+        if (validasiInput()) {
+            repositorySiswa.postDataSiswa(uiStateSiswa.detailSiswa.toDataSiswa())
+        }
     }
 }
