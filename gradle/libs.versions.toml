@@ -32,6 +32,13 @@ lifecycle-viewmodel-compose = {module = "androidx.lifecycle:lifecycle-viewmodel-
 lifecycle-runtime-compose = {module = "androidx.lifecycle:lifecycle-runtime-compose", version = "2.11.1"}
 navigation-compose = {module = "androidx.navigation:navigation-compose", version = "2.10.2"}
 
+#Firebase
+firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }
+firebase-firestore = { module = "com.google.firebase:firebase-firestore-ktx"}
+firebase-analytics = { module = "com.google.firebase:firebase-analytics-ktx"}
+coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "coroutines-play-services" }
+
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
