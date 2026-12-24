@@ -9,36 +9,26 @@ import androidx.lifecycle.viewModelScope
 import com.example.pertemuan14.modeldata.DetailSiswa
 import com.example.pertemuan14.modeldata.UIStateSiswa
 import com.example.pertemuan14.modeldata.toDataSiswa
-import com.example.pertemuan14.modeldata.toDetailSiswa
+import com.example.pertemuan14.modeldata.toUiStateSiswa
 import com.example.pertemuan14.repositori.RepositorySiswa
-import com.example.pertemuan14.view.route.DestinasiEdit
+import com.example.pertemuan14.view.route.DestinasiDetail
 import kotlinx.coroutines.launch
 
 class EditViewModel(
     savedStateHandle: SavedStateHandle,
     private val repositorySiswa: RepositorySiswa
 ) : ViewModel() {
-
     var uiStateSiswa by mutableStateOf(UIStateSiswa())
         private set
 
-    val idSiswa: Long = checkNotNull(savedStateHandle[DestinasiEdit.itemIdArg])
+    private val idSiswa: Long =
+        savedStateHandle.get<String>(DestinasiDetail.itemIdArg)?.toLong()
+            ?: error("idSiswa tidak ditemukan di SavedStateHandle")
 
     init {
         viewModelScope.launch {
-            val siswa = repositorySiswa.getSatuSiswa(idSiswa)
-            siswa?.let {
-                uiStateSiswa = UIStateSiswa(
-                    detailSiswa = it.toDetailSiswa(),
-                    isEntryValid = true
-                )
-            }
-        }
-    }
-
-    private fun validasiInput(uiState: DetailSiswa = uiStateSiswa.detailSiswa): Boolean {
-        return with(uiState) {
-            nama.isNotBlank() && alamat.isNotBlank() && telpon.isNotBlank()
+            uiStateSiswa = repositorySiswa.getSatuSiswa(idSiswa)!!
+                .toUiStateSiswa(true)
         }
     }
 
@@ -49,9 +39,20 @@ class EditViewModel(
         )
     }
 
-    suspend fun updateSiswa() {
-        if (validasiInput()) {
-            repositorySiswa.editSatuSiswa(idSiswa, uiStateSiswa.detailSiswa.toDataSiswa())
+    private fun validasiInput(uiState: DetailSiswa = uiStateSiswa.detailSiswa): Boolean {
+        return with(uiState) {
+            nama.isNotBlank() && alamat.isNotBlank() && telpon.isNotBlank()
+        }
+    }
+
+    suspend fun editSatuSiswa() {
+        if (validasiInput(uiStateSiswa.detailSiswa)) {
+            try {
+                repositorySiswa.editSatuSiswa(idSiswa, uiStateSiswa.detailSiswa.toDataSiswa())
+                println("Update Sukses: $idSiswa")
+            } catch (e: Exception) {
+                println("Update Error: ${e.message}")
+            }
         }
     }
 }
