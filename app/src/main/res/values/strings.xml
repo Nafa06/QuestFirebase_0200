@@ -13,7 +13,8 @@
     <string name="gagal">Gagal memuat data</string>
     <string name="retry">Coba Lagi</string>
     <string name="delete">Hapus</string>
-    <string name="delete_confirmation">Apakah Anda yakin ingin menghapus data ini?</string>
+    <string name="attention">Perhatian</string>
+    <string name="delete_question">Apakah anda yakin ingin menghapus data ini?</string>
     <string name="yes">Ya</string>
     <string name="no">Tidak</string>
 </resources>
