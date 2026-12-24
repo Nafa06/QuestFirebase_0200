@@ -1,3 +1,5 @@
+@file:OptIn(InternalSerializationApi::class)
+
 package com.example.pertemuan14.viewmodel
 
 import androidx.compose.runtime.getValue
@@ -10,11 +12,13 @@ import com.example.pertemuan14.modeldata.Siswa
 import com.example.pertemuan14.repositori.RepositorySiswa
 import com.example.pertemuan14.view.route.DestinasiDetail
 import kotlinx.coroutines.launch
+import kotlinx.serialization.InternalSerializationApi
+import java.io.IOException
 
-sealed interface DetailUiState {
-    data class Success(val siswa: Siswa) : DetailUiState
-    object Error : DetailUiState
-    object Loading : DetailUiState
+sealed interface StatusUIDetail {
+    data class Success(val satusiswa: Siswa?) : StatusUIDetail
+    object Error : StatusUIDetail
+    object Loading : StatusUIDetail
 }
 
 class DetailViewModel(
@@ -22,32 +26,36 @@ class DetailViewModel(
     private val repositorySiswa: RepositorySiswa
 ) : ViewModel() {
 
-    private val idSiswa: Long = checkNotNull(savedStateHandle[DestinasiDetail.itemIdArg])
+    private val idSiswa: Long =
+        savedStateHandle.get<String>(DestinasiDetail.itemIdArg)?.toLong()
+            ?: error("idSiswa tidak ditemukan di SavedStateHandle")
 
-    var detailUiState: DetailUiState by mutableStateOf(DetailUiState.Loading)
+    var statusUIDetail: StatusUIDetail by mutableStateOf(StatusUIDetail.Loading)
         private set
 
     init {
-        getSiswaById()
+        getSatuSiswa()
     }
 
-    fun getSiswaById() {
+    fun getSatuSiswa() {
         viewModelScope.launch {
-            detailUiState = DetailUiState.Loading
-            detailUiState = try {
-                val siswa = repositorySiswa.getSatuSiswa(idSiswa)
-                if (siswa != null) {
-                    DetailUiState.Success(siswa)
-                } else {
-                    DetailUiState.Error
-                }
+            statusUIDetail = StatusUIDetail.Loading
+            statusUIDetail = try {
+                StatusUIDetail.Success(satusiswa = repositorySiswa.getSatuSiswa(idSiswa))
+            } catch (e: IOException) {
+                StatusUIDetail.Error
             } catch (e: Exception) {
-                DetailUiState.Error
+                StatusUIDetail.Error
             }
         }
     }
 
-    suspend fun deleteSiswa() {
-        repositorySiswa.deleteSatuSiswa(idSiswa)
+    suspend fun hapusSatuSiswa() {
+        try {
+            repositorySiswa.hapusSatuSiswa(idSiswa)
+            println("Sukses Hapus Data: $idSiswa")
+        } catch (e: Exception) {
+            println("Gagal Hapus Data: ${e.message}")
+        }
     }
 }
